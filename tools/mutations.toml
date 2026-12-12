@@ -1,0 +1,239 @@
+# The mutations of tools/mutate.py. Each one breaks the design in a copy and names the check that must notice it.
+#   id, why   short name and the break in a line
+#   check     a regular expression for the name of the check (or, with tests = true, of the failing unit test)
+#   expect    FAIL (default) or WARN
+#   set       parameters changed (section.key=value, a TOML value)
+#   patch     code replaced in the copy: [{file, old, new}]; `old` must occur exactly once
+#   tests     true: the UNIT TESTS must fail (a mutation of model/plan.py)
+#   bench     true: bench 001 is built in FreeCAD in the copy (tools/build.py) and a FAIL line must match `check` (needs freecad.cmd, slow)
+
+[[mutation]]
+id = "symbols-too-many"
+why = "42 symbols filling 2.5 times the room on a 40 mm ring: no room for them"
+check = "Symbols fit the pitch"
+set = ['wheels.symbols="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnop"', 'code.value="ABCD"', "symbols.fill=2.5"]
+
+[[mutation]]
+id = "engraving-slim"
+why = "a V groove 0.15 mm deep: its opening is thinner than the nozzle"
+check = "Engraved stroke is at least a nozzle wide"
+set = ["details.text.depth=0.15"]
+
+[[mutation]]
+id = "code-ring-thin"
+why = "a code ring wall of 2.5 mm: the notch (2.0 mm deep) leaves 0.5 mm"
+check = "Walls keep the minimum thickness"
+set = ["wheels.code_ring_wall=2.5"]
+
+[[mutation]]
+id = "gap-not-layers"
+why = "an axial gap of 0.55 mm is not a whole number of 0.15 mm layers"
+check = "Axial gap is a whole number of layers"
+set = ["wheels.gap=0.55"]
+
+[[mutation]]
+id = "cavity-too-small"
+why = "a cavity asked of 30 mm in a 40 mm ring"
+check = "The cavity holds a small object"
+set = ["core.cavity_min_diameter=30.0"]
+
+[[mutation]]
+id = "code-wrong-length"
+why = "a code of two symbols for four rings"
+check = "Symbols are distinct and the code fits the rings"
+set = ['code.value="12"']
+
+[[mutation]]
+id = "stack-too-tall"
+why = "8 rings of 40 mm width: taller than the print volume"
+check = "The parts fit the print volume"
+set = ["wheels.count=8", "wheels.width=40.0"]
+
+[[mutation]]
+id = "bridge-allowed"
+why = "a bridge of 2 mm tolerated, against the stated no-support rule"
+check = "No-support rule is the stated one"
+expect = "WARN"
+set = ["printability.bridge_max=2.0"]
+
+[[mutation]]
+id = "overhang-rule-blind"
+why = "the overhang rule never flags a face (the limit is 90 degrees and tolerance huge)"
+check = "Overhang rule flags a ceiling"
+patch = [{file = "model/plan.py", old = "if a is None or a <= max_angle + tolerance:", new = "if a is None or a <= 91.0:"}]
+
+[[mutation]]
+id = "version-missing"
+why = "VERSION is not a version string"
+check = "The mark and the version fit under the base"
+patch = [{file = "VERSION", old = "v1.0.0", new = "zero"}]
+
+[[mutation]]
+id = "decoys-let-all-fingers-in"
+why = "the decoy sets are no longer required to keep a finger on solid wall on every wrong turn"
+check = "Gates and decoys never let all the fingers in"
+patch = [{file = "model/plan.py", old = "if min(blocked) >= 1:", new = "if min(blocked) >= 0:"}]
+
+[[mutation]]
+id = "plan-opens-always"
+why = "plan.opens accepts any combination"
+check = "test_opens_only_on_the_code"
+tests = true
+patch = [{file = "model/plan.py", old = "return len(shown) == p.wheels.count and all(a == b for a, b in zip(shown, p.code.value))", new = "return True"}]
+
+[[mutation]]
+id = "plan-angle-wrong"
+why = "the pitch angle is computed for one position too many"
+check = "test_positions_and_combinations"
+tests = true
+patch = [{file = "model/plan.py", old = "return 360.0 / positions(p)", new = "return 360.0 / (positions(p) + 1)"}]
+
+[[mutation]]
+id = "plan-overhang-sign"
+why = "the overhang angle is measured from the horizontal instead of the vertical"
+check = "test_angles"
+tests = true
+patch = [{file = "model/plan.py", old = "return math.degrees(math.asin(min(1.0, -nz)))", new = "return math.degrees(math.acos(min(1.0, -nz)))"}]
+
+[[mutation]]
+id = "decoy-too-short"
+why = "decoys of 10 % of the ring width: shorter than the 45-degree slope of the notch"
+check = "A decoy is long enough to end in a 45-degree slope"
+set = ["mechanism.decoy_min_length_fraction=0.1"]
+
+[[mutation]]
+id = "bayonet-turn-too-long"
+why = "a bayonet turn of 100 degrees: the grooves no longer fit between the lugs"
+check = "Bayonet grooves fit between the lugs and the collar"
+set = ["collar.turn=100.0"]
+
+[[mutation]]
+id = "groove-through-wall"
+why = "a groove 2.0 mm deep in a 3.0 mm wall leaves less than the minimum wall"
+check = "Walls keep the minimum thickness"
+set = ["collar.lug_depth=2.0"]
+
+[[mutation]]
+id = "teeth-too-few"
+why = "6 teeth: the valleys, deepening with the radius, are as deep as the collar is high"
+check = "The teeth and the skirt of the handle fit the collar"
+set = ["collar.teeth=6"]
+
+[[mutation]]
+id = "finger-too-wide"
+why = "a finger tip of 3 mm: the base no longer fits the ring pitch"
+check = "The fingers fit between each other and in their grooves"
+set = ["mechanism.finger_tip=3.0"]
+
+[[mutation]]
+id = "labyrinth-too-big"
+why = "a labyrinth ridge 1.4 mm high: its groove is wider than the wall of the symbol ring"
+check = "The labyrinth between the rings fits the wall of the symbol ring"
+set = ["wheels.labyrinth=1.4"]
+
+[[mutation]]
+id = "indexing-unknown"
+why = "an indexing mode that does not exist"
+check = "Indexing is known and its flexure is printable"
+set = ['mechanism.indexing="spring"']
+
+[[mutation]]
+id = "decoys-too-many"
+why = "ten decoys on a ring of ten positions"
+check = "Decoy notches keep their distance from the real notch"
+set = ["mechanism.decoy_per_wheel=10"]
+
+[[mutation]]
+id = "plan-rail-height"
+why = "the guide bore forgets the slide clearance of the container"
+check = "test_the_rail_reaches_into_the_notch"
+tests = true
+patch = [{file = "model/plan.py", old = "guide_in = container_out + m.slide_clearance", new = "guide_in = container_out"}]
+
+[[mutation]]
+id = "polygon-forced-on-26"
+why = "a polygon forced on 26 symbols: its sagitta is smaller than the clearance can hold"
+check = "The code ring is keyed in the symbol ring"
+set = ['wheels.symbols="ABCDEFGHIJKLMNOPQRSTUVWXYZ"', 'code.value="ABCD"', 'mechanism.interface="polygon"']
+
+[[mutation]]
+id = "interface-unknown"
+why = "an interface that does not exist"
+check = "The code ring is keyed in the symbol ring"
+set = ['mechanism.interface="glue"']
+
+[[mutation]]
+id = "plan-sides-wrong"
+why = "the polygon gets one side more than there are symbols"
+check = "test_the_polygon_has_one_side_per_symbol"
+tests = true
+patch = [{file = "model/plan.py", old = "    return positions(p)\n\n\ndef polygon_radius", new = "    return positions(p) + 1\n\n\ndef polygon_radius"}]
+
+[[mutation]]
+id = "plan-auto-always-polygon"
+why = "auto never falls back to teeth"
+check = "test_auto_picks_the_polygon_until_its_sagitta_is_too_small"
+tests = true
+patch = [{file = "model/plan.py", old = "return \"polygon\" if polygon_locks(p) else \"teeth\"", new = "return \"polygon\""}]
+
+[[mutation]]
+id = "symbol-too-tall-for-ring"
+why = "symbols 8.5 mm high on a ring 9.7 mm wide: no margin left on each side"
+check = "Symbols fit the ring width"
+set = ["symbols.fill=1.2"]
+
+[[mutation]]
+id = "ends-of-different-heights"
+why = "the recess of the base is shallower than the rim of the handle is long: the two ends no longer look alike"
+check = "The two ends have the same height"
+set = ["ends.depth=6.0"]
+
+[[mutation]]
+id = "arrow-margin-too-big"
+why = "margins of 5.5 mm on a 12 mm end: the arrow is 1 mm long, shorter than its barbs"
+check = "The reference arrow fits between its margins"
+set = ["marks.arrow_margin=5.5"]
+
+[[mutation]]
+id = "dimple-too-narrow"
+why = "a dimple 0.2 mm wide: thinner than the nozzle"
+check = "The dimple is a nozzle wide and fits on the code ring"
+set = ["marks.dimple_width=0.2"]
+
+[[mutation]]
+id = "plan-arrow-span-wrong"
+why = "the arrow span forgets the margin at the shoulder"
+check = "test_the_arrow_fills_what_the_margins_leave"
+tests = true
+patch = [{file = "model/plan.py", old = "return p.marks.arrow_margin, h - p.marks.arrow_margin", new = "return p.marks.arrow_margin, h"}]
+
+[[mutation]]
+id = "cache-ignores-parameters"
+why = "a stored engraved ring is kept whatever the parameters it read are now"
+check = "test_a_parameter_that_was_read_makes_it_stale"
+tests = true
+patch = [{file = "lib/cadlib/cache.py", old = "        if now != stored:", new = "        if False:"}]
+
+[[mutation]]
+id = "symbol-stroke-too-wide"
+why = "symbols engraved with a stroke 2.4 mm wide: the tightest curves of the digits are narrower than the inner offset of the groove"
+check = "Round strokes keep their inner offset"
+set = ["symbols.stroke_width=2.4"]
+
+[[mutation]]
+id = "entry-wall-too-thin"
+why = "the four-finger pattern with the lugs in the middle of the strips: an entry slot of the collar 1.17 mm from a finger slot, the groove cuts the wall off the tube as a loose shard"
+check = "The entry slots keep a wall from the finger slots"
+set = ["mechanism.finger_pattern=[0, 1, 3, 6]"]
+
+[[mutation]]
+id = "collar-finger-too-tight"
+why = "the rectangular fingers of the container nearly fill the reliefs of the collar (0.05 mm clearance): they rub, or print fused to the collar"
+check = "The fingers of the container fit the reliefs of the collar"
+set = ["mechanism.notch_clearance=0.05"]
+
+[[mutation]]
+id = "mark-too-big"
+why = "letters 9 mm high: the mark no longer fits under the base"
+check = "The mark and the version fit under the base"
+set = ["details.text.height=9.0"]

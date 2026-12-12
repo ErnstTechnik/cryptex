@@ -1,0 +1,176 @@
+# Copyright (C) 2026 the Dominos contributors and the Cryptex contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Round stroke font: a letter or a digit is the path of a round brush of constant width. The capitals A to Z are COPIED from the Dominos project
+# (model/scrabble/fonts/round.toml, DN-011, drawn by the assistant on 2026-11-28, same maintainer); the digits 0 to 9 are drawn for this project on
+# 2026-12-05 [to be validated on the preview image]. For a cap height H and a stroke width w: the box of a glyph is W x H with W = max(width * H, w); a
+# point (u, v) of a stroke is the centre of the brush at x = w/2 + u (W - w), y = w/2 + v (H - w). A stroke is a list of points [u, v] and of
+# elliptical arcs {arc = [cu, cv, ru, rv, from, to]} (degrees, counter-clockwise if to > from), joined in order. `holes` is the number of pieces of
+# material that the glyph surrounds (0 if absent).
+
+# ---- digits (Cryptex) ----
+[0]
+width = 0.70
+holes = 1
+strokes = [[{arc = [0.5, 0.5, 0.5, 0.5, 90, 450]}]]
+
+[1]
+width = 0.50
+strokes = [[[0.0, 0.74], [0.62, 1.0], [0.62, 0.0]], [[0.12, 0.0], [1.0, 0.0]]]
+
+[2]
+width = 0.68
+strokes = [[{arc = [0.5, 0.72, 0.5, 0.28, 170, -40]}, [0.0, 0.0], [1.0, 0.0]]]
+
+[3]
+width = 0.68
+holes = 0
+strokes = [[{arc = [0.48, 0.76, 0.46, 0.24, 155, -90]}, {arc = [0.5, 0.26, 0.5, 0.26, 90, -155]}]]
+
+[4]
+width = 0.72
+strokes = [[[0.76, 0.0], [0.76, 1.0], [0.0, 0.3], [1.0, 0.3]]]
+
+[5]
+width = 0.68
+strokes = [[[0.92, 1.0], [0.12, 1.0], [0.06, 0.56], {arc = [0.5, 0.32, 0.5, 0.32, 125, -145]}]]
+
+[6]
+width = 0.70
+holes = 1
+strokes = [[[0.0, 0.32], [0.0, 0.68], {arc = [0.55, 0.68, 0.55, 0.32, 180, 55]}], [{arc = [0.5, 0.32, 0.5, 0.32, 180, 540]}]]
+
+[7]
+width = 0.64
+strokes = [[[0.0, 1.0], [1.0, 1.0], [0.34, 0.0]]]
+
+[8]
+width = 0.70
+holes = 2
+strokes = [[{arc = [0.5, 0.76, 0.42, 0.24, 90, 450]}], [{arc = [0.5, 0.28, 0.5, 0.28, 90, 450]}]]
+
+[9]
+width = 0.70
+holes = 1
+strokes = [[[1.0, 0.68], [1.0, 0.32], {arc = [0.45, 0.32, 0.55, 0.32, 0, -125]}], [{arc = [0.5, 0.68, 0.5, 0.32, 0, 360]}]]
+
+# ---- capitals (Dominos) ----
+[A]
+width = 0.862
+holes = 1
+strokes = [[[0, 0], [0.43, 1], [0.57, 1], [1, 0]], [[0.1204, 0.28], [0.8796, 0.28]]]
+
+[B]
+width = 0.69
+holes = 2
+strokes = [[[0, 0], [0, 1], [0.53, 1], {arc = [0.53, 0.76, 0.39, 0.24, 90, -90]}, [0, 0.52]],
+           [[0, 0.52], [0.58, 0.52], {arc = [0.58, 0.26, 0.42, 0.26, 90, -90]}, [0, 0]]]
+
+[C]
+width = 0.759
+strokes = [[{arc = [0.5, 0.5, 0.5, 0.5, 45, 315]}]]
+
+[D]
+width = 0.759
+holes = 1
+strokes = [[[0, 0], [0, 1], [0.42, 1], {arc = [0.42, 0.5, 0.58, 0.5, 90, -90]}, [0, 0]]]
+
+[E]
+width = 0.586
+strokes = [[[1, 1], [0, 1], [0, 0], [1, 0]], [[0, 0.5], [0.86, 0.5]]]
+
+[F]
+width = 0.586
+strokes = [[[1, 1], [0, 1], [0, 0]], [[0, 0.5], [0.86, 0.5]]]
+
+[G]
+width = 0.81
+strokes = [[{arc = [0.5, 0.5, 0.5, 0.5, 52, 360]}, [0.56, 0.5]]]
+
+[H]
+width = 0.724
+strokes = [[[0, 0], [0, 1]], [[1, 0], [1, 1]], [[0, 0.5], [1, 0.5]]]
+
+[I]
+width = 0.0
+strokes = [[[0, 0], [0, 1]]]
+
+[J]
+width = 0.6
+strokes = [[[1, 1], [1, 0.3], {arc = [0.5, 0.3, 0.5, 0.3, 0, -180]}]]
+
+[K]
+width = 0.69
+strokes = [[[0, 0], [0, 1]], [[0, 0.36], [1, 1]], [[0.4, 0.616], [1, 0]]]
+
+[L]
+width = 0.586
+strokes = [[[0, 1], [0, 0], [1, 0]]]
+
+[M]
+width = 0.966
+strokes = [[[0, 0], [0, 1], [0.5, 0.4], [1, 1], [1, 0]]]
+
+[N]
+width = 0.759
+strokes = [[[0, 0], [0, 1], [1, 0], [1, 1]]]
+
+[O]
+width = 0.862
+holes = 1
+strokes = [[{arc = [0.5, 0.5, 0.5, 0.5, 0, 360]}]]
+
+[P]
+width = 0.672
+holes = 1
+strokes = [[[0, 0], [0, 1], [0.54, 1], {arc = [0.54, 0.72, 0.46, 0.28, 90, -90]}, [0, 0.44]]]
+
+[Q]
+width = 0.862
+holes = 1
+strokes = [[{arc = [0.5, 0.5, 0.5, 0.5, 0, 360]}], [[0.58, 0.3], [1, 0]]]
+
+[R]
+width = 0.707
+holes = 1
+strokes = [[[0, 0], [0, 1], [0.54, 1], {arc = [0.54, 0.73, 0.43, 0.27, 90, -90]}, [0, 0.46]], [[0.52, 0.46], [1, 0]]]
+
+[S]
+width = 0.655
+strokes = [[{arc = [0.5, 0.75, 0.48, 0.25, 25, 270]}, {arc = [0.5, 0.25, 0.5, 0.25, 90, -155]}]]
+
+[T]
+width = 0.724
+strokes = [[[0, 1], [1, 1]], [[0.5, 1], [0.5, 0]]]
+
+[U]
+width = 0.741
+strokes = [[[0, 1], [0, 0.36], {arc = [0.5, 0.36, 0.5, 0.36, 180, 360]}, [1, 1]]]
+
+[V]
+width = 0.793
+strokes = [[[0, 1], [0.5, 0], [1, 1]]]
+
+[W]
+width = 1.172
+strokes = [[[0, 1], [0.23, 0], [0.5, 0.74], [0.77, 0], [1, 1]]]
+
+[X]
+width = 0.724
+strokes = [[[0, 0], [1, 1]], [[0, 1], [1, 0]]]
+
+[Y]
+width = 0.759
+strokes = [[[0, 1], [0.5, 0.47], [1, 1]], [[0.5, 0.47], [0.5, 0]]]
+
+[Z]
+width = 0.69
+strokes = [[[0, 1], [1, 1], [0, 0], [1, 0]]]
+
+# ---- punctuation (Cryptex, for the version) ----
+["."]
+width = 0.1
+strokes = [[[0.5, 0.0], [0.5, 0.06]]]
+
+["©"]                                  # the C is small: at 4.5 mm and a 0.8 mm groove, 0.3 mm is left between it and the circle
+width = 1.0
+strokes = [[{arc = [0.5, 0.5, 0.5, 0.5, 90, 450]}], [{arc = [0.5, 0.5, 0.2, 0.2, 45, 315]}]]

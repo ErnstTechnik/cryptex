@@ -1,0 +1,12 @@
+{
+  "version": 6,
+  "cmakeMinimumRequired": { "major": 3, "minor": 25, "patch": 0 },
+  "configurePresets": [ { "name": "default", "displayName": "Cryptex", "generator": "Ninja", "binaryDir": "${sourceDir}/build" } ],
+  "buildPresets": [ { "name": "default", "configurePreset": "default" } ],
+  "testPresets": [
+    { "name": "unit", "displayName": "Unit tests, no FreeCAD", "configurePreset": "default", "output": { "outputOnFailure": true }, "filter": { "include": { "label": "unit" } } },
+    { "name": "fast", "displayName": "Quick tests", "configurePreset": "default", "output": { "outputOnFailure": true }, "filter": { "include": { "label": "fast" } } },
+    { "name": "full", "displayName": "All tests but the mutations", "configurePreset": "default", "output": { "outputOnFailure": true }, "filter": { "exclude": { "label": "mutation" } } },
+    { "name": "mutation", "displayName": "Mutations: every check must be able to fail", "configurePreset": "default", "output": { "outputOnFailure": true }, "filter": { "include": { "label": "mutation" } } }
+  ]
+}

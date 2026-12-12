@@ -1,0 +1,71 @@
+# Builds the cryptex with FreeCAD on GitHub and, for a tag v*, attaches the package to the release of that tag (tools/make_package.py).
+# The FreeCAD here is the official AppImage of the validated version; its Python is 3.11 while model/freecad-version.toml was measured with 3.12 (the canary warns).
+name: build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+    branches: [main]
+    paths: [".github/workflows/build.yml"]
+
+permissions:
+  contents: read
+
+env:
+  FREECAD_URL: https://github.com/FreeCAD/FreeCAD/releases/download/1.1.4/FreeCAD_1.1.4-Linux-x86_64-py311.AppImage
+  FREECAD_SHA256: f6dc6ba676e5ac96a565ebc8d657232f94c6158e85b4352141bd1a46f6b43434
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write          # to attach the package to a release
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Cache the FreeCAD AppImage
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/freecad.AppImage
+          key: freecad-${{ env.FREECAD_SHA256 }}
+      - name: Get FreeCAD and check it
+        run: |
+          cd "$RUNNER_TEMP"
+          test -f freecad.AppImage || curl -sSfL -o freecad.AppImage "$FREECAD_URL"
+          echo "$FREECAD_SHA256  freecad.AppImage" | sha256sum -c -
+          chmod +x freecad.AppImage
+          ./freecad.AppImage --appimage-extract > /dev/null
+          here="$RUNNER_TEMP/squashfs-root"
+          printf '#!/bin/sh\nexport PREFIX=%s/usr PYTHONHOME=%s/usr LD_LIBRARY_PATH=%s/usr/lib QT_QPA_PLATFORM=offscreen\nexec %s/usr/bin/freecadcmd "$@"\n' "$here" "$here" "$here" "$here" > freecad.cmd
+          chmod +x freecad.cmd
+          ./freecad.cmd --version
+          echo "FREECAD_CMD=$RUNNER_TEMP/freecad.cmd" >> "$GITHUB_ENV"
+      - name: Canary (does this FreeCAD still do what the model relies on?)
+        run: python3 tools/canary.py
+      - name: Build the cryptex and the package
+        # USER is emptied: "runner" is an ordinary word, the generic home paths are still searched
+        run: env USER= python3 tools/make_package.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: package
+          path: |
+            out/package/*.zip
+            out/package/*.FCStd
+            out/package/build/report.json
+          if-no-files-found: warn
+      - name: Attach the package to the release of the tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # a tag like v1.2.3 is a release; any other tag (a trial) is a pre-release
+          pre=--prerelease
+          echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' && pre=
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 || gh release create "$GITHUB_REF_NAME" --verify-tag $pre --title "${GITHUB_REF_NAME#v}" --notes "Print the STL files of the ZIP as docs/Assembly.md says. The FreeCAD file shows the assembly."
+          gh release upload "$GITHUB_REF_NAME" out/package/cryptex-*.zip out/package/cryptex-*-assembly.FCStd --clobber

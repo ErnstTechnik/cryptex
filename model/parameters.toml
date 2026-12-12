@@ -1,0 +1,137 @@
+# Cryptex -- driving dimensions. The only place where they are written (REQ-Cryptex-F-Build-0001).
+# Millimetres and degrees unless the comment says otherwise. Provenance of each value: [stated] by the maintainer, [assumed] by the assistant
+# (to be confirmed), [measured], [kept], [TBC] to be measured. Derived values (pitch angle, cavity, combinations...) are computed in model/plan.py, never entered here.
+
+[release]
+maker = "ErnstTechnik"          # [stated] the author's mark; engraved from here, never from a string in code
+sign = "©"                      # [stated] engraved before the maker mark (maintainer, 2026-12-12); "" = none
+stl_linear_deflection = 0.01    # [assumed] mm, STL meshing
+stl_angular_deflection = 0.3    # [assumed] rad
+stl_volume_tolerance = 0.003    # [assumed] STL read back within 0.3 % of the solid
+
+[printer]
+nozzle = 0.4                    # [stated] mm (neighbouring projects, MK3S+)
+layer_height = 0.15             # [stated] mm
+perimeters = 4                  # [stated] on the neighbouring projects; to confirm for this one
+bed_x = 250.0                   # [assumed] MK3S+ usable bed
+bed_y = 210.0                   # [assumed]
+bed_z = 210.0                   # [assumed]
+
+[printability]
+max_overhang_angle = 45.0       # [stated] degrees from the vertical: no support (2026-12-05)
+symbol_overhang_max = 60.0     # [assumed] degrees from the vertical, only inside a symbol (the maintainer tolerates a small bridge in a symbol, 2026-12-05): the hips of the grooves at the sharp corners of the digits reach 55 degrees on faces of 0.03 to 0.22 mm2
+bridge_max = 0.0                # [stated] mm; 0 = no horizontal ceiling at all (2026-12-05)
+
+[wheels]
+count = 4                       # [stated] number of rings (3 to 8); a parameter
+symbols = "0123456789"          # [stated] the symbol set (a parameter); the number of positions is its length
+width = 9.7                     # [stated] axial width of a ring (maintainer, 2026-12-05: 9.7 mm, so that the ring pitch is 10.0 mm)
+gap = 0.3                       # [stated] axial gap between rings, the only axial play (maintainer, 2026-12-05: play on one side only; 2 layers); ring pitch = width + gap = 10.0 mm
+labyrinth = 1.0                 # [assumed] height of the V ridge on the top of each symbol ring (and of the plate), 45-degree flanks, that nests in a V groove under the next ring (or the collar) to hide the notches from a probe slid between the rings; 0 = none
+wall = 2.4                      # [assumed] symbol ring wall (radial, at the circle of the symbol ring: with the code ring wall it makes the outer diameter, derived: plan.outer_diameter)
+code_ring_wall = 4.65           # [assumed] radial thickness of the code ring, from its bore on the guide tube to the symbol ring (it was a consequence of the two diameters until 2026-12-06; maintainer, 2026-12-06: the outer diameter is the consequence, the thicknesses are the inputs)
+lip_thickness = 1.2            # [assumed] floor of the symbol ring that keeps the code ring in it (at least min_wall, printed on the bed); the code ring is that much thinner
+lip_clearance = 0.25            # [assumed] radial room between the rail tip and the hole of that floor
+cavity_diameter = 20.0          # [stated] inner diameter of the cryptex: the cavity of the container (maintainer, 2026-12-05: 20 mm). With the walls and the clearances it drives the radial stack, and the outer diameter of the rings is derived from it (plan.outer_diameter, plan.radial_stack)
+
+[symbols]
+font = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"   # [stated] DejaVu Sans Bold to start
+fill = 0.75                     # [assumed] share of the room one symbol takes on its face, in the limiting direction (upright: the ring width less two margins, or the flat less one margin over the aspect; turned a quarter turn: the other way round). The height of the symbols is derived from it (plan.symbol_height); 0.65 gives about 5 mm on the default ring (maintainer, 2026-12-06)
+orientation = "horizontal_clockwise"   # [stated] how the symbols are set on the ring, seen from outside (maintainer, 2026-12-05). vertical_*: the top of a digit points along the axis; horizontal_*: the digit is turned a quarter turn (clockwise: its top points to the right, counterclockwise: to the left). *_clockwise: the symbols follow each other towards the right of the viewer (the digits read from left to right in the reading direction); *_counterclockwise: the other way round
+aspect = 0.75                   # [assumed] width of a symbol over its height (digits and capitals of DejaVu Bold, to measure)
+stem_ratio = 0.17               # [measured] mean stroke width (2 x area / perimeter) of the thinnest DejaVu Sans Bold digit (the 3: 0.88 mm at 5 mm ink height), over the ink height; the stem of the letter l is 0.23 (FreeCAD, 2026-12-05)
+stroke_font_path = "model/fonts/round.toml"   # [stated] the round stroke font (copied capitals from the Dominos project, digits drawn here), file relative to the repository
+engrave_step = 0.1              # [assumed] radial step (mm) of the staircase that stands for the 45-degree flank of an engraved symbol; below the layer height, so the slicer sees a slope
+surface = "polygon"             # [stated] "round" or "polygon": the symbols stand on the cylinder of the symbol ring (round) or on the flats of a regular polygon with one flat per symbol (polygon), whose circumscribed circle is that of the ends (maintainer, 2026-12-05); the lines between the symbols are then only on the ends, at the corners of the polygon
+stroke_width = 1.5              # [stated] stroke width = opening of the V groove of the symbols (round stroke font); depth is half of it (1.00 mm was clearly visible on a printed test piece, maintainer 2026-12-05)
+margin = 1.0                    # [assumed] free arc between two symbols
+line_width = 0.8                # [assumed] opening of the V groove (45-degree flanks, depth half of it) of the lines between two symbols, on the symbol rings and on the rim of the guide plate; 0 = none (maintainer, 2026-12-05: to align the rings)
+start_angle = 0.0               # [assumed] angle of the first symbol
+
+[code]
+value = "1234"                  # [assumed] placeholder, one symbol per ring, written as read with the symbols upright (left to right, or top to bottom); the real code never goes to the public package
+
+[mechanism]
+rail_width = 3.0                # [assumed] width of the rail on the container and of the fingers of the full cryptex (tangential)
+groove_run_factor = 1.1         # [assumed] axial run of the flanks of the circular groove per mm of depth: 1.0 is 45 degrees, but the faceted mesh of the cone gives 45.6 degrees, so a little shallower
+finger_tip = 0.4                # [assumed] flat tip of a finger of the container (flanks at 45 degrees, the tip at least a nozzle)
+rail_length = 6.0               # [assumed] axial length of the flat tip of the rail; its two 45-degree end slopes come on top (derived, plan.rail_base_length)
+finger_pattern = [0, 3, 7]  # [stated] positions (of the symbol set) of the fingers of the container and so of the gates of every ring (maintainer, 2026-12-06: three fingers, docs/Design.md): for any other turn at most 2 of the 3 meet a gate; 1 to positions // 2 values, all different
+notch_depth = 2.0               # [assumed] radial depth of a notch beyond the ring bore, and the depth the fingers go into the rings (2.0 now; was 1.0, and 1.5 before that: with the notch centred on a flat of the polygon the wall left would be 0.84 mm, under min_wall)
+notch_clearance = 0.25          # [TBC] one value for the rail in the slot and in the notches (side and tip), not measured
+rotation_clearance = 0.20       # [TBC] radial clearance ring/guide tube, not measured (start value agreed 2026-12-05; works as printed)
+slide_clearance = 0.25          # [TBC] radial clearance container/guide tube, not measured (works as printed)
+decoy = "axial"                 # [stated] "none" or "axial": decoy notches short along the axis, ending in a 45-degree slope (docs/Design.md)
+decoy_cut = true                # [stated] true: the code rings are cut with their decoy notches; false leaves them out
+decoy_per_wheel = 2             # [assumed] a ring holds positions // spacing - len(finger_pattern) decoys (7 of 10 with three gates), but plan.decoy_sets leaves 10 sets of 2, 7 of 3 and 1 of 4; 2 keeps a different set for each of up to 8 rings
+decoy_min_length_fraction = 0.25 # [assumed] shortest decoy, as a fraction of the ring width
+decoy_max_length_fraction = 0.75 # [assumed] longest decoy
+decoy_seed = 1                  # [assumed] reproducible decoys
+indexing = "none"               # [stated] "none", "detent" or "ratchet" (one way): to be decided from a test
+detent_arm_thickness = 0.9      # [assumed] flexure thickness (at least 2 nozzles)
+detent_bump_height = 0.5        # [TBC] to be tested
+interface = "auto"              # [stated] how the code ring is keyed in the symbol ring: "polygon" (one side per symbol), "teeth" (45-degree teeth) or "auto" (polygon unless its sagitta is too small: teeth then; maintainer, 2026-12-05)
+polygon_clearance = 0.20        # [TBC] clearance between the code ring polygon and the symbol ring polygon, not measured
+polygon_min_sagitta_factor = 3.0 # [assumed] the polygon locks only if its sagitta is at least this many times the clearance
+serration_height = 0.8          # [assumed] depth of the 45-degree teeth (interface "teeth")
+
+[ends]                          # the two end pieces: the base of the guide and the handle of the container (same wall, same height; maintainer, 2026-12-05)
+wall = 4.0                      # [stated] wall of both end pieces: the floor of the guide base (under the recess) and the plate of the handle
+depth = 8.0                     # [stated] depth of the recess in the guide base: the container sinks this deep into it (it is that much longer, so the cavity is too); the base is wall + depth high (12 mm), as is the handle with its rim (wall + collar.height)
+
+[marks]                         # marks that tell how to read and assemble the cryptex (maintainer, 2026-12-05)
+arrow_margin = 2.0              # [stated] free height (maintainer, 2026-12-06) left on the cylinder of the base, or of the handle, on each side of the reference arrow: from the free face and from the shoulder. The arrow fills what is left (its length is derived, plan.arrow_span); it points along the axis towards the rings, at the angle of the reading position
+dimple_width = 0.8              # [stated] width (diameter at the surface) of the dimple on the code rings (maintainer, 2026-12-06: widths are the parameters everywhere, depths follow at 45 degrees, so the depth is half of it); 0.8 mm is what the dimple measured before this parameter existed
+arrow_head = 3.5                # [assumed] length of the barbs of the arrowhead
+arrow_head_angle = 30.0         # [assumed] degrees between a barb and the shaft; the strokes are V grooves of `symbols.line_width`, 45-degree flanks
+
+[core]                          # the housing: end plate and slotted guide tube
+wall = 3.0                      # [stated] guide tube wall (maintainer, 2026-12-05: 1 mm more, for the strength of the bayonet grooves and the slots)
+plate_extra = 4.0               # [assumed] diameter of the guide base over the ring diameter
+plate_thickness = 4.0           # [assumed] test pieces only (the cryptex uses ends.wall and ends.depth)
+section = "round"               # [assumed] default; the maintainer asked for the parameter (2026-12-05): "round" or "polygon": section of the bore of the guide and of the outside of the container (they only slide, so a polygon is allowed; one side per symbol, flats centred on the symbol angles, so each finger stands on a flat)
+cavity_min_diameter = 15.0      # [assumed] the smallest useful cavity for a small object
+
+[container]
+wall = 2.0                      # [assumed] container tube wall
+handle_extra = 4.0              # [assumed] handle diameter over the ring diameter
+handle_thickness = 4.0          # [assumed] test pieces only (the cryptex uses ends.wall)
+skirt_wall = 1.3                # [assumed] wall of the rim of the handle when the symbol rings are polygons: the collar then fills what is left under the rim (round: the collar is as wide as the rings)
+skirt_clearance = 0.3           # [assumed] radial clearance between the rim (skirt) of the handle and the collar (and the rings)
+rail_offset = 1.0               # [assumed] axial distance from the free end of the container to the start of the rail (its 0.5 mm sink included)
+
+[collar]                        # the bayonet collar that holds the rings (bayonet, fixed angle)
+height = 8.0                    # [assumed]
+lugs = 3                        # [assumed] number of lugs inside the collar (and of L-shaped grooves in the guide tube)
+lug_arc = 20.0                  # [assumed] degrees of arc of a lug (5 mm at the tube radius)
+entry_arc = 26.0                # [assumed] degrees of arc of the axial entry slot of a groove (a little wider than the lug)
+turn = 60.0                     # [assumed] degrees of turn between entry and locked position (a fixed angle: the groove ends there)
+rise = 0.6                      # [assumed] axial rise of the groove over the turn (the collar goes down by this much when locked)
+lug_depth = 1.5                # [stated] radial depth of the groove below the tube surface (the lug is as high; maintainer, 2026-12-05: higher lugs, 0.8 before; the wall of 3.0 keeps 1.5)
+lug_tip = 2.44                  # [assumed] flat tip of a lug; with lug_axial_play it sets the groove width (2.12, as in the guide printed on 2026-12: only the collar changed)
+lug_axial_play = 0.2            # [stated] play of the locked collar along the axis on each side (maintainer, 2026-12-12: 2.1 mm measured with 1.02 per side in the model)
+flank_run_factor = 1.2          # [assumed] flank of lug and groove: axial run = factor x depth; 45 degrees is 1.0, but the helical rise tilts it by about 2 degrees, so a 10 % longer run stays under 45
+teeth = 24                      # [assumed] sharks' teeth on the top of the collar and under the handle (they lock the collar's rotation when the container is closed); the pitch is 360 / teeth
+tooth_flank = 45.0              # [assumed] degrees: tilt of the flanks of a tooth from the horizontal (teeth go up on a printed face, so no overhang)
+teeth_margin = 0.5              # [assumed] radial margin of the teeth: they start this far outside the relief of the collar and end this far inside its outer radius (the radii are derived, plan.teeth_r_in and plan.teeth_r_out)
+teeth_clearance = 0.3           # [assumed] radial clearance between the teeth of the handle and the uncut inner and outer parts of the collar's top face
+lug_clearance = 0.3             # [TBC] not measured: radial clearance of the collar bore on the tube, of the lug tip in the groove, and lateral clearance of the lug in the groove
+
+[checks]
+min_wall = 1.2                  # [assumed] mm, three perimeters
+min_gap = 0.10                  # [assumed] smallest measured clearance accepted
+mutation_min_status_change = 1  # [assumed]
+
+[details.wheel]
+grip_count = 0                  # [assumed] striations between symbols; 0 = none
+grip_depth = 0.6                # [assumed] V groove depth
+edge_radius = 0.6               # [assumed] 0 = none
+
+[details.text]
+engrave_version = true          # [stated] version text from VERSION
+engrave_maker = true            # [stated] maker mark from release.maker
+depth = 0.4                     # [assumed] V groove depth of the mark: opening 2 x depth = 0.8 mm for a 0.4 mm nozzle
+height = 4.5                    # [assumed] height of the letters of the mark engraved under the base of the guide (maintainer, 2026-12-12: under the base)
+
+[details.core]
+end_stop_height = 2.0           # [assumed]

@@ -1,0 +1,8 @@
+# The FreeCAD version this model was last checked on. The canary (tools/canary.py) compares the running FreeCAD with it and says when it differs.
+# Update it only after running the canary and the tests on the new version, never before.
+[validated]
+freecad = "1.1.4"                 # [measured] 2026-11-11: FreeCAD.Version()[0:3]
+revision = "44227"                # [measured] the build revision of that version
+python = "3.12"                   # [measured] the Python inside FreeCAD (major.minor)
+since = "2026-11-11"
+note = "The model was written on FreeCAD 1.1.1 (snap revision 2741); the snap updated itself to 1.1.4 (revision 2904) during the project and nobody noticed. This file and the canary exist so that it cannot happen unseen again."
